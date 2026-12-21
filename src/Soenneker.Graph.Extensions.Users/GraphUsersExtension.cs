@@ -39,19 +39,21 @@ public static class GraphUsersExtension
         {
             foreach (ObjectIdentity id in identities)
             {
-                // a) Local accounts that sign in with e-mail
-                if (string.Equals(id.SignInType, "emailAddress", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(id.IssuerAssignedId))
+                string? signInType = id.SignInType;
+                if (string.Equals(signInType, "emailAddress", StringComparison.OrdinalIgnoreCase))
                 {
-                    email = id.IssuerAssignedId;
-                    break;
+                    string? address = id.IssuerAssignedId;
+                    if (!string.IsNullOrWhiteSpace(address))
+                    {
+                        email = address;
+                        break;
+                    }
                 }
-
-                // b) Federated (Google, Facebook, etc.) – look for an @
-                if (string.Equals(id.SignInType, "federated", StringComparison.OrdinalIgnoreCase) &&
-                    !string.IsNullOrWhiteSpace(id.IssuerAssignedId) && id.IssuerAssignedId.IndexOf('@') >= 0)
+                else if (string.Equals(signInType, "federated", StringComparison.OrdinalIgnoreCase))
                 {
-                    email = id.IssuerAssignedId;
-                    // keep looping – a later identity could be "emailAddress"
+                    string? address = id.IssuerAssignedId;
+                    if (address is not null && address.Contains('@'))
+                        email = address;
                 }
             }
         }
